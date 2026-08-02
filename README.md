@@ -1,50 +1,45 @@
 # Voice Agent
 
-类似 [Wispr Flow](https://wisprflow.ai) 的 AI 语音助手原型：对着麦克风说话，系统会把语音转成文字，再自动做结构化分析。
+An AI voice assistant prototype similar to [Wispr Flow](https://wisprflow.ai): speak into the microphone, and the system will transcribe your speech to text and automatically perform structured analysis.
 
-## 做了什么
+## Features
 
-1. **录音**：浏览器录音，实时显示波形，结束后转成 `.wav` 上传到 Supabase Storage
-2. **转写**：后端用 Groq 的 Whisper-large-v3 把音频转成文字
-3. **功能处理**：转写结果交给 Function Dispatcher，用 Groq LLM 自动：
-   - 提取待办事项（todos + 优先级）
-   - 做情感分析（正/中/负 + 置信度 + 摘要）
-4. **落库**：原始文本、处理后文本、功能结果 JSON 写入 Supabase `recordings` 表
-5. **可观测**：PostHog 记产品事件；LangSmith 追踪整条 AI 链路
+1. **Audio Recording**: In-browser recording with real-time waveform visualization. Upon completion, the audio is converted to `.wav` and uploaded to Supabase Storage.
+2. **Transcription**: The backend utilizes Groq's Whisper-large-v3 to convert the audio into text.
+3. **Function Processing**: The transcribed text is passed to a Function Dispatcher, which uses a Groq LLM to automatically:
+   - Extract to-do items (todos + priorities)
+   - Perform sentiment analysis (positive/neutral/negative + confidence score + summary)
+4. **Database Storage**: The original text, processed text, and functional result JSON are saved into the Supabase `recordings` table.
+5. **Observability**: PostHog tracks product events; LangSmith traces the entire AI pipeline.
 
-**一句话：说一段话 → 转成文字 → 自动抽出待办和情绪 → 存起来并在页面上展示。**
+**In short: Speak a sentence → Convert to text → Automatically extract todos and sentiment → Save and display on the page.**
 
-## 技术栈
+## Tech Stack
 
-- 前端：Next.js (App Router)、Tailwind CSS、Lucide React
-- 数据库 / 存储：Supabase (`@supabase/supabase-js`)
-- STT：Groq Cloud API（Whisper-large-v3）
-- 功能 LLM：Groq（llama-3.3-70b-versatile）
-- 埋点：PostHog（`posthog-js`）
-- AI 可观测：LangSmith
+- **Frontend**: Next.js (App Router), Tailwind CSS, Lucide React
+- **Database / Storage**: Supabase (`@supabase/supabase-js`)
+- **STT (Speech-to-Text)**: Groq Cloud API (Whisper-large-v3)
+- **Function LLM**: Groq (llama-3.3-70b-versatile)
+- **Analytics**: PostHog (`posthog-js`)
+- **AI Observability**: LangSmith
 
-## 本地运行
-
-1. 安装依赖：
-
+## Local Development
+1. Install dependencies:
 ```bash
 npm install
 ```
 
-2. 复制环境变量并填写：
-
+2. Copy the environment variables file and fill in your keys:
 ```bash
 cp .env.example .env.local
 ```
+*Required configurations*: `NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`. (PostHog and LangSmith are optional).
 
-需要配置：`NEXT_PUBLIC_SUPABASE_*`、`SUPABASE_SERVICE_ROLE_KEY`、`GROQ_API_KEY`；PostHog / LangSmith 可选。
+3. Execute [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor, and create a public Storage bucket named `recordings`.
 
-3. 在 Supabase SQL Editor 执行 [`supabase/schema.sql`](supabase/schema.sql)，并创建公开 Storage bucket：`recordings`。
-
-4. 启动开发服务器：
+4. Start the development server:
 
 ```bash
 npm run dev
 ```
-
-打开 [http://localhost:3000](http://localhost:3000) 即可录音试用。
+Open [http://localhost:3000](http://localhost:3000) in your browser to try out the recording feature.
